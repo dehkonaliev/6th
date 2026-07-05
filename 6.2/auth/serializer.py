@@ -17,8 +17,10 @@ class UserSignUpSerializer(serializers.ModelSerializer):
         if value[0].isdigit():
             raise ValidationError("The first element can't be integer!")
         
+        if len([i for i in value if i.isdigit()]) == 0:
+            raise ValidationError("Username should have at least one number!")
+        
         if CustomeUser.objects.filter(username=value).exists():
             raise ValidationError("This username exist!")
-        
-        
+        value.pop('password2')
         return value
