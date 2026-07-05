@@ -1,5 +1,5 @@
 from django.shortcuts import render
-from .models import CustomeUser
+from .models import CustomUser
 from .serializer import UserSignUpSerializer
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -10,9 +10,10 @@ class SignUpAPI(APIView):
     def post(self, request):
         serializer = UserSignUpSerializer(data=request.data)
         
-        if serializer.id_valid():
+        if serializer.is_valid():
             user_data = serializer.validated_data
-            user = CustomeUser.objects.create_user(**user_data)
+            user_data.pop('password2')
+            user = CustomUser.objects.create_user(**user_data)
             
             return Response({
                 'message': "Signed up succesfully!",
