@@ -23,5 +23,30 @@ class UserSignUpSerializer(serializers.ModelSerializer):
         if CustomUser.objects.filter(username=value).exists():
             raise ValidationError("This username exist!")
         
-        print(value)
         return value
+    
+class UserLoginSerializer(serializers.Serializer):    
+    class Meta:
+        fields = ("username", 'password')
+        
+    def validate(self, data):
+        user = authenticate(username=data.get('username'), password=data.get('password'))
+        if not user:
+            raise ValidationError('Xatolik')
+        
+        return data
+        
+        
+    
+class ProfileSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = CustomUser
+        fields = [
+            'id',
+            'first_name',
+            'last_name',
+            'username',
+            'email',
+            'phone_number',
+            'photo'
+        ]
