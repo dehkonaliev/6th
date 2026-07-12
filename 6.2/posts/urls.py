@@ -1,10 +1,7 @@
 from django.urls import path, include
-from .views import PostCRUD
-from rest_framework.routers import DefaultRouter
-
-router = DefaultRouter()
-router.register(r'posts', PostCRUD, basename='posts')
+from .views import PostList, SearchPost
 
 urlpatterns = [
-    path('', include(router.urls)),
+    path('posts', PostList.as_view()),
+    path('search', SearchPost.as_view())
 ]
