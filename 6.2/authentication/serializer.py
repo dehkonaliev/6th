@@ -25,15 +25,20 @@ class UserSignUpSerializer(serializers.ModelSerializer):
         
         return value
     
-class UserLoginSerializer(serializers.Serializer):    
-    class Meta:
-        fields = ("username", 'password')
-        
+class UserLoginSerializer(serializers.Serializer):
+    username = serializers.CharField()
+    password = serializers.CharField(write_only=True)
+
     def validate(self, data):
-        user = authenticate(username=data.get('username'), password=data.get('password'))
+        user = authenticate(
+            request=self.context.get('request'),
+            username=data.get('username'),
+            password=data.get('password')
+        )
         if not user:
             raise ValidationError('Xatolik')
-        
+
+        data['user'] = user  # pass the authenticated user forward
         return data
         
         

@@ -23,18 +23,18 @@ class SignUpAPI(APIView):
                 'data': UserSignUpSerializer(user).data
             })
             
-            
 class LoginView(APIView):
     def post(self, request):
-        serializer = UserLoginSerializer(data=request.data)
+        serializer = UserLoginSerializer(data=request.data, context={'request': request})
         serializer.is_valid(raise_exception=True)
-        
-        token, created = Token.objects.get_or_create(user=request.user)
-        
+
+        user = serializer.validated_data['user']
+        token, created = Token.objects.get_or_create(user=user)
+
         return Response({
             'msg': "Logged In",
             'status': status.HTTP_200_OK,
-            'data': UserLoginSerializer(serializer.data, token)
+            'token': token.key,
         })
         
         
