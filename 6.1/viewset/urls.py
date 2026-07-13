@@ -1,10 +1,15 @@
 from django.urls import path, include
-from .views import PostCRUD
+from .views import list_create, detail_update_delete
 from rest_framework.routers import DefaultRouter
 
-router = DefaultRouter()
-router.register(r'posts', PostCRUD, basename='posts')
-
 urlpatterns = [
-    path('', include(router.urls)),
+    path('posts', list_create),
+    path('detail/<int:pk>', detail_update_delete)
 ]
+
+# router = DefaultRouter()
+# router.register(r'posts', PostCrud, basename='posts')
+
+# urlpatterns = [
+#     path('', include(router.urls)),
+# ]
