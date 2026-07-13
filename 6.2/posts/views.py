@@ -10,7 +10,10 @@ from .serializers import PostSerializer, SearchSerializer
 
 class PostList(APIView):
     def get(self, request):
-        posts = Post.objects.all()
+        page = int(request.GET.get('page', 1))
+        page_size = 2
+        start, end = page * page_size - page_size, page * page_size
+        posts = Post.objects.all()[start:end]
         serializer = PostSerializer(posts, many=True)
         
         return Response({
