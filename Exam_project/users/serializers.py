@@ -126,11 +126,56 @@ class LoginSerializer(serializers.Serializer):
             'access': instance['access'],
         }
             
+class ProfileSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = CustomUser
+        fields = ['id', 'username', 'first_name', 'last_name', 'email', 'photo']
+        read_only_fields = ['id']
+    
+    def validate_email(self, value):
+        if CustomUser.objects.filter(email=value).exists():
+            raise ValidationError({
+                'msg': 'A user wit this email exists!',
+                'status': status.HTTP_400_BAD_REQUEST,
+            })
+            
+        return value
+            
+    def validate_username(self, value):
+        if CustomUser.objects.filter(username=value).exists():
+            raise ValidationError({
+                'msg': 'A user wit this username exists!',
+                'status': status.HTTP_400_BAD_REQUEST,
+            })
+            
+        if value[0].isdigit():
+            raise ValidationError({
+                'msg': 'Username cannot start with a digit!',
+                'status': status.HTTP_400_BAD_REQUEST
+            })
+            
+        if len(value) < 3:
+            raise ValidationError({
+                'msg': 'Username must contain at least 3 elements!',
+                'status': status.HTTP_400_BAD_REQUEST
+            })
+            
+        return value
+    
+    def update(self, instance, validated_data):
+        instance.first_name = validated_data.get('first_name', instance.first_name)
+        instance.last_name = validated_data.get('last_name', instance.last_name)
+        instance.username = validated_data.get('username', instance.username)
+        instance.photo = validated_data.get('photo', instance.photo)
+        instance.email = validated_data.get('email', instance.email)
+        
+        instance.save()
+        
+        return instance
+        
     
     
-        
-        
-        
     
-        
+    
+
     
