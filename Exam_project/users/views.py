@@ -5,6 +5,8 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from .permissions import IsAdminOrOwner
 from rest_framework.response import Response
 from rest_framework import status
+from rest_framework.exceptions import ValidationError
+from rest_framework_simplejwt.tokens import RefreshToken
 
 class SignUpAPI(APIView):
     permission_classes = [AllowAny]
@@ -50,4 +52,25 @@ class ProfileAPI(APIView):
         })
         
         
+class LogoutAPI(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        refresh_token = request.data.get('refresh')
+
+        if not refresh_token:
+            raise ValidationError({
+                'msg': 'Refresh token is required.',
+                'status': status.HTTP_400_BAD_REQUEST
+            })
+
+        token = RefreshToken(refresh_token)
+        token.blacklist()
+
+        return Response({
+            'msg': 'Logged Out!',
+            'status': status.HTTP_200_OK
+        })
+        
+
         
