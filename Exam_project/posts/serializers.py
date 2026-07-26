@@ -65,3 +65,19 @@ class PostUpdateSerializer(serializers.ModelSerializer):
         instance.save()
         
         return instance
+    
+    
+class CommentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Comment
+        fields = ['id', 'user', 'post', 'context', 'commented_at']
+        read_only_fields = ['id', 'user', 'commented_at', 'post']
+    
+    def create(self, validated_data):
+        request = self.context.get('request')
+        post = self.context.get('post')
+        comment = Comment.objects.create(user=request.user, context=validated_data.get('context'), post=post)
+        comment.save()
+        
+        return comment
+        

@@ -1,15 +1,15 @@
 from django.shortcuts import render, get_object_or_404
 from .models import Post, Comment, Like
-from .serializers import PostSerializer, PostUpdateSerializer
+from .serializers import PostSerializer, PostUpdateSerializer, CommentSerializer
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.views import APIView
 from .permissions import IsOwnerOrAdmin, IsAuthenticatedAndNotOwner
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, IsAuthenticatedOrReadOnly
 
 
 class CreateListAPI(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticatedOrReadOnly]
     
     def post(self, request):
         serializer = PostSerializer(data=request.data, context={'author':request.user})
@@ -34,7 +34,7 @@ class CreateListAPI(APIView):
         
         
 class UpdateDeleteDetailAPI(APIView):
-    permission_classes = [IsOwnerOrAdmin]
+    permission_classes = [IsAuthenticatedOrReadOnly]
     def get_object(self, pk):
         post = get_object_or_404(Post, pk=pk)
         self.check_object_permissions(self.request, post)
@@ -96,4 +96,57 @@ class LikeAPI(APIView):
             'status': status.HTTP_200_OK,
             'post ID': post.pk 
         })
+        
+class CommentPostListAPI(APIView):
+    permission_classes = [IsAuthenticated]
+    def post(self, request, pk):
+        post = get_object_or_404(Post, pk=pk)
+        serializer = CommentSerializer(data=request.data, context={'request':request, 'post':post})
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        
+        return Response({
+            'msg': "Commented",
+            'status': status.HTTP_200_OK,
+            'data': serializer.data
+        })
+        
+    def get(self, request, pk):
+        post = get_object_or_404(Post, pk=pk)
+        comments = post.comments.all()
+        serializer = CommentSerializer(comments, many=True)
+        
+        return Response({
+            'msg': 'Comments on Post',
+            'status': status.HTTP_200_OK,
+            'post ID': post.pk,
+            'comments count': comments.count(),
+            'data': serializer.data
+        })
+        
+class CommentDeleteUpdateAPI(APIView):
+    permission_classes = [IsOwnerOrAdmin]
+    def patch(self, request, pk):
+        comment = get_object_or_404(Comment, pk=pk)
+        serializer = CommentSerializer(instance=comment, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        
+        return Response({
+            'msg': 'Comment Updated!',
+            'status': status.HTTP_200_OK,
+            'data': serializer.data
+        })
+        
+    def delete(self, request, pk):
+            comment = get_object_or_404(Comment, pk=pk)
+            comment.delete()
+            
+            return Response({
+                'msg': 'Comment Deleted!',
+                'status': status.HTTP_204_NO_CONTENT
+            })
+        
+        
+        
         
