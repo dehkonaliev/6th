@@ -8,6 +8,7 @@ from .permissions import IsOwnerOrAdmin, IsAuthenticatedAndNotOwner
 from rest_framework.permissions import IsAuthenticated, IsAuthenticatedOrReadOnly, AllowAny
 from django.db.models import Q
 from users.models import CustomUser
+from rest_framework.exceptions import ValidationError
 
 
 class CreateListAPI(APIView):
@@ -26,11 +27,32 @@ class CreateListAPI(APIView):
         
     def get(self, request):
         posts = Post.objects.all()
+        page = request.query_params.get('page')
+        page_size = 2
+        if page and page.isdigit():
+            start =page_size * int(page) - page_size
+            end = page_size * int(page)
+            posts = posts[start:end]
+        elif page and not page.isdigit():
+            raise ValidationError({
+                'msg': "Page cannot include and string element!",
+                'status': status.HTTP_400_BAD_REQUEST
+            })
+        if not page:
+            posts = posts[:2]
+        
+        if len(posts) == 0:
+            raise ValidationError({
+                'msg': 'No more posts',
+                'status': status.HTTP_204_NO_CONTENT
+            })
+            
         serializer = PostSerializer(posts, many=True, context={'request': request})
         
         return Response({
             'msg': 'Post List!',
             'status': status.HTTP_200_OK,
+            'page': page,
             'data': serializer.data
         })
         
