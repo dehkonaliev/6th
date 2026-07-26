@@ -172,6 +172,14 @@ class ProfileSerializer(serializers.ModelSerializer):
         instance.save()
         
         return instance 
+    
+class FollowSerializer(serializers.Serializer):
+    id = serializers.CharField()
+    username = serializers.CharField()
+    photo = serializers.CharField()
+    
+    class Meta:
+        fields = ['id', 'username', 'photo']
         
 
     
