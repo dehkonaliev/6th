@@ -1,18 +1,20 @@
 from django.shortcuts import render, get_object_or_404
-from .models import Post, Comment, Like
+from .models import Post, Comment, Like, Category
 from .serializers import PostSerializer, PostUpdateSerializer, CommentSerializer
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.views import APIView
 from .permissions import IsOwnerOrAdmin, IsAuthenticatedAndNotOwner
-from rest_framework.permissions import IsAuthenticated, IsAuthenticatedOrReadOnly
+from rest_framework.permissions import IsAuthenticated, IsAuthenticatedOrReadOnly, AllowAny
+from django.db.models import Q
+from users.models import CustomUser
 
 
 class CreateListAPI(APIView):
     permission_classes = [IsAuthenticatedOrReadOnly]
     
     def post(self, request):
-        serializer = PostSerializer(data=request.data, context={'author':request.user})
+        serializer = PostSerializer(data=request.data, context={'request':request, 'author':request.user})
         serializer.is_valid(raise_exception=True)
         serializer.save()
         
@@ -27,10 +29,10 @@ class CreateListAPI(APIView):
         serializer = PostSerializer(posts, many=True, context={'request': request})
         
         return Response({
-                    'msg': 'Post List!',
-                    'status': status.HTTP_200_OK,
-                    'data': serializer.data
-                })
+            'msg': 'Post List!',
+            'status': status.HTTP_200_OK,
+            'data': serializer.data
+        })
         
         
 class UpdateDeleteDetailAPI(APIView):
@@ -149,4 +151,46 @@ class CommentDeleteUpdateAPI(APIView):
         
         
         
+class SearchPostsAPI(APIView):
+    permission_classes = [AllowAny]
+    def get(self, request):
+        posts = Post.objects.all()
+        search = request.query_params.get('search')
+        if search:
+            posts = posts.filter(Q(title__icontains=search) | Q(body__icontains=search))
         
+        serializer = PostSerializer(posts, many=True, context={'request': request})
+        
+        return Response({
+            'msg': 'Post Searched!',
+            'status': status.HTTP_200_OK,
+            'query': search,
+            'data': serializer.data
+        })
+        
+class FilterPostsAPI(APIView):
+    permission_classes = [AllowAny]
+    def get(self, request):
+        posts = Post.objects.all()
+        category = request.query_params.get('category')
+        author = request.query_params.get('author')
+        order_decending = request.query_params.get('ordering')
+        
+        if category:
+            category_obj = get_object_or_404(Category, pk=category)
+            posts = posts.filter(category=category_obj)
+        if author:
+            author_obj = get_object_or_404(CustomUser, pk=author)
+            posts = posts.filter(author=author_obj)
+        if order_decending:
+            posts = posts.order_by('-created_at')
+        
+        serializer = PostSerializer(posts, many=True, context={'request': request})
+        
+        return Response({
+            'msg': 'Post Filtered!',
+            'status': status.HTTP_200_OK,
+            'data': serializer.data
+        })
+        
+     

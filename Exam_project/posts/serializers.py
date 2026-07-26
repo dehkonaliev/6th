@@ -28,10 +28,7 @@ class PostSerializer(serializers.ModelSerializer):
     
         
     def create(self, validated_data):
-        validated_data['author'] = self.context['author']
-        validated_data.pop('likes_count')
-        validated_data.pop('comments_count')
-        validated_data.pop('is_liked')
+        validated_data['author'] = self.context.get('author')
         post = Post(**validated_data)
         post.save()
         
