@@ -1,4 +1,6 @@
-Exam Project - Django REST Framework API
+POSTMAN LINK: https://documenter.getpostman.com/view/50966000/2sBY4Qtfpn
+
+6th Exam Project - Django REST Framework API
 ======================================
 
 This project is a Django REST Framework (DRF) based backend application for a social-style content platform.
@@ -26,7 +28,6 @@ Technologies Used
 - Django REST Framework
 - Simple JWT
 - drf-spectacular
-- SQLite database
 
 Project Structure
 -----------------
