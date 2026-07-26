@@ -8,8 +8,10 @@ from rest_framework import status
 from rest_framework.exceptions import ValidationError
 from rest_framework_simplejwt.tokens import RefreshToken
 from .models import CustomUser
+from rest_framework.parsers import MultiPartParser, FormParser
 
 class SignUpAPI(APIView):
+    parser_classes = [MultiPartParser, FormParser]
     permission_classes = [AllowAny]
     def post(self, request):
         serializer = SignUpSerializer(data=request.data)
@@ -31,6 +33,7 @@ class LoginAPI(APIView):
     
 
 class ProfileAPI(APIView):
+    parser_classes = [MultiPartParser, FormParser]
     permission_classes = [IsAuthenticated]
     
     def get(self, request):

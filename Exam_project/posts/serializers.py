@@ -9,7 +9,7 @@ class PostSerializer(serializers.ModelSerializer):
     is_liked = serializers.SerializerMethodField()
     class Meta:
         model = Post
-        fields = ['id', 'title', 'body', 'author', 'category', 'likes_count', 'comments_count', 'is_liked']
+        fields = ['id', 'title', 'body', 'author', 'photo', 'category', 'likes_count', 'comments_count', 'is_liked']
         read_only_fields = ['id', 'created_at', 'likes_count', 'author', 'comments_count', 'is_liked']
         
     def get_likes_count(self, obj):
@@ -77,4 +77,6 @@ class CommentSerializer(serializers.ModelSerializer):
         comment.save()
         
         return comment
+    
+    
         
